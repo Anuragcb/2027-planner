@@ -1347,5 +1347,151 @@
       setTab('overview');
     };
   </script>
+
+  <!-- 2027 Life OS - Google Sheets Cloud Sync -->
+<div id="gs-sync-container" style="position:fixed;bottom:18px;right:18px;z-index:9999;font-family:system-ui,-apple-system,sans-serif;">
+  <button id="gs-sync-btn" onclick="document.getElementById('gs-sync-modal').style.display='flex'"
+    style="background:#0f172a;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.2);display:flex;align-items:center;gap:8px;">
+    <span id="gs-sync-dot" style="width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
+    <span id="gs-sync-label">Sheet Sync</span>
+  </button>
+</div>
+
+<div id="gs-sync-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:10000;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="background:#fff;color:#0f172a;border-radius:14px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,0.25);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3 style="margin:0;font-size:17px;">Google Sheets Cloud Sync</h3>
+      <button onclick="document.getElementById('gs-sync-modal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;">&times;</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:12.5px;color:#475569;line-height:1.45;">
+      Your Web App URL and PIN are saved only in this browser. Every change you make automatically backs up to your Sheet.
+    </p>
+    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Web App URL (ends with /exec)</label>
+    <input id="gs-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+      style="width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin-bottom:12px;" />
+    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Secret PIN</label>
+    <input id="gs-pin-input" type="password" placeholder="e.g. 2027"
+      style="width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin-bottom:14px;" />
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="gsSaveAndPull()" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;">Save & Pull</button>
+      <button onclick="gsPushNow(true)" style="flex:1;background:#0f172a;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;">Push Local Now</button>
+    </div>
+    <p id="gs-status-msg" style="margin:12px 0 0;font-size:12px;color:#475569;min-height:16px;"></p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const URL_KEY = 'gs_sync_url';
+  const PIN_KEY = 'gs_sync_pin';
+  let pushTimer = null;
+
+  function setStatus(state, text) {
+    const dot = document.getElementById('gs-sync-dot');
+    const lbl = document.getElementById('gs-sync-label');
+    const msg = document.getElementById('gs-status-msg');
+    const colors = { ok: '#22c55e', busy: '#f59e0b', err: '#ef4444', idle: '#94a3b8' };
+    if (dot) dot.style.background = colors[state] || colors.idle;
+    if (lbl) lbl.textContent = text;
+    if (msg && text) msg.textContent = text;
+  }
+
+  function collectLocalData() {
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== URL_KEY && k !== PIN_KEY) out[k] = localStorage.getItem(k);
+    }
+    return out;
+  }
+
+  function applyRemoteData(obj) {
+    if (!obj || typeof obj !== 'object') return;
+    Object.keys(obj).forEach(k => {
+      if (k !== URL_KEY && k !== PIN_KEY) localStorage.setItem(k, obj[k]);
+    });
+  }
+
+  window.gsPushNow = async function(manual) {
+    const url = localStorage.getItem(URL_KEY);
+    const pin = localStorage.getItem(PIN_KEY);
+    if (!url || !pin) {
+      if (manual) setStatus('err', 'Enter URL & PIN first.');
+      return;
+    }
+    setStatus('busy', 'Syncing...');
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ pin, data: collectLocalData() })
+      });
+      const json = await res.json();
+      if (json.status === 'ok') {
+        setStatus('ok', 'Synced');
+      } else {
+        setStatus('err', json.error || 'Sync failed');
+      }
+    } catch (e) {
+      setStatus('err', 'Network error');
+    }
+  };
+
+  window.gsPull = async function(reloadOnData) {
+    const url = localStorage.getItem(URL_KEY);
+    const pin = localStorage.getItem(PIN_KEY);
+    if (!url || !pin) return;
+    setStatus('busy', 'Loading...');
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(url + sep + 'pin=' + encodeURIComponent(pin));
+      const json = await res.json();
+      if (json.error) {
+        setStatus('err', json.error);
+        return;
+      }
+      if (json.data) {
+        applyRemoteData(json.data);
+        setStatus('ok', 'Synced');
+        if (reloadOnData) setTimeout(() => location.reload(), 400);
+      } else {
+        setStatus('ok', 'Connected (Sheet empty)');
+      }
+    } catch (e) {
+      setStatus('err', 'Could not reach Sheet');
+    }
+  };
+
+  window.gsSaveAndPull = async function() {
+    const u = document.getElementById('gs-url-input').value.trim();
+    const p = document.getElementById('gs-pin-input').value.trim();
+    if (!u || !p) { setStatus('err', 'Please enter both URL and PIN.'); return; }
+    localStorage.setItem(URL_KEY, u);
+    localStorage.setItem(PIN_KEY, p);
+    await window.gsPull(true);
+  };
+
+  // Auto-push whenever the app saves anything to localStorage
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, val) {
+    origSetItem(key, val);
+    if (key !== URL_KEY && key !== PIN_KEY && localStorage.getItem(URL_KEY)) {
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => window.gsPushNow(false), 1200);
+    }
+  };
+
+  // Pre-fill modal & auto-check on load
+  window.addEventListener('DOMContentLoaded', () => {
+    const u = localStorage.getItem(URL_KEY) || '';
+    const p = localStorage.getItem(PIN_KEY) || '';
+    const uIn = document.getElementById('gs-url-input');
+    const pIn = document.getElementById('gs-pin-input');
+    if (uIn) uIn.value = u;
+    if (pIn) pIn.value = p;
+    if (u && p) setStatus('ok', 'Sheet Sync Ready');
+  });
+})();
+</script>
 </body>
 </html>
