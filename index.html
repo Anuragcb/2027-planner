@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LifeOS 2027 — Personal Year Planner</title>
+  <title>My 2027 — Personal Year Planner</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -68,7 +68,7 @@
             <i data-lucide="compass" class="w-4 h-4"></i>
           </div>
           <div>
-            <div class="font-semibold text-sm tracking-tight text-slate-900 leading-tight">LifeOS 2027</div>
+            <div class="font-semibold text-sm tracking-tight text-slate-900 leading-tight">My 2027</div>
             <div class="text-[11px] text-slate-500">Personal Year OS</div>
           </div>
         </div>
@@ -239,7 +239,7 @@
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'lifeos_2027_state_v1';
+    const STORAGE_KEY = 'My_2027_state_v1';
     const TODAY = '2027-01-01';
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -250,7 +250,7 @@
           { id: 't1', date: '2027-01-01', title: 'Review 2027 Annual Goals & Quarterly Themes', time: '09:00', category: 'Personal', priority: 'High', done: true },
           { id: 't2', date: '2027-01-01', title: 'Set up monthly budget & SIP allocations', time: '11:00', category: 'Finance', priority: 'High', done: false },
           { id: 't3', date: '2027-01-01', title: '45-min strength training session', time: '17:30', category: 'Fitness', priority: 'Medium', done: false },
-          { id: 't4', date: '2027-01-01', title: 'Draft roadmap for LifeOS feature ideas', time: '20:00', category: 'Side Project', priority: 'Low', done: false },
+          { id: 't4', date: '2027-01-01', title: 'Draft roadmap for My feature ideas', time: '20:00', category: 'Side Project', priority: 'Low', done: false },
           { id: 't5', date: '2027-01-02', title: 'Weekly grocery & meal prep run', time: '10:00', category: 'Personal', priority: 'Medium', done: false },
           { id: 't6', date: '2027-01-04', title: 'Q1 Sprint planning & sync with team', time: '10:30', category: 'Work', priority: 'High', done: false },
           { id: 't7', date: '2027-01-04', title: 'System design study: Distributed Caching', time: '19:30', category: 'Work', priority: 'Medium', done: false },
@@ -381,7 +381,7 @@
 
     function setTab(tab) {
       activeTab = tab;
-      document.getElementById('headerTitle').textContent = TAB_TITLES[tab] || 'LifeOS 2027';
+      document.getElementById('headerTitle').textContent = TAB_TITLES[tab] || 'My 2027';
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.classList.toggle('bg-white', isActive);
@@ -1313,7 +1313,7 @@
       } else {
         state.career.push({ id: uid('c'), title: f.title.value.trim(), category: f.category.value, targetDate: f.targetDate.value, notes: f.notes.value.trim(), status: 'To Do' });
       }
-      saveState(); closeQuickAddModal(); render(); showToast('Saved to LifeOS');
+      saveState(); closeQuickAddModal(); render(); showToast('Saved to My');
     }
 
     // Reset & Export
@@ -1337,7 +1337,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `lifeos-2027-backup-${TODAY}.json`;
+      a.download = `My-2027-backup-${TODAY}.json`;
       a.click();
       showToast('Backup exported');
     }
