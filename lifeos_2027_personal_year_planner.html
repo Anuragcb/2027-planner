@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeOS 2027 — Personal Year Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F8F7F4',
+            ink: '#1E293B',
+            muted: '#64748B',
+            borderSubtle: '#E6E4DD',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 2px 10px -2px rgba(15, 23, 42, 0.04), 0 1px 3px -1px rgba(15, 23, 42, 0.03)',
+            card: '0 1px 2px rgba(15, 23, 42, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #F8F7F4;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D6D3CB; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8B4A9; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #4F46E5;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/20 backdrop-blur-[1px] z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#F3F1EC] border-r border-borderSubtle flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+    <div class="p-4 flex flex-col gap-6 overflow-y-auto">
+      <!-- Brand -->
+      <div class="flex items-center justify-between px-2 pt-1">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-sm tracking-tight text-slate-900 leading-tight">LifeOS 2027</div>
+            <div class="text-[11px] text-slate-500">Personal Year OS</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-md hover:bg-black/5 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex flex-col gap-1" id="navMenu">
+        <button data-tab="overview" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Overview</span>
+        </button>
+        <button data-tab="day" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+          <span>Day View</span>
+        </button>
+        <button data-tab="month" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>Month View</span>
+        </button>
+        <button data-tab="year" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+          <span>Year View</span>
+        </button>
+
+        <div class="my-2 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pillars</div>
+
+        <button data-tab="wishes" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Wishes & Bucket List</span>
+        </button>
+        <button data-tab="finances" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>Finances</span>
+        </button>
+        <button data-tab="career" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:bg-black/[0.04] hover:text-slate-900">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Career Hub</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom sidebar actions -->
+    <div class="p-4 border-t border-borderSubtle flex flex-col gap-2">
+      <div class="bg-white/70 border border-borderSubtle rounded-lg p-3">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-700 mb-1.5">
+          <span>2027 Progress</span>
+          <span class="text-indigo-600">Day 1 / 365</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+          <div class="h-full bg-indigo-600 rounded-full" style="width: 1%;"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openResetModal()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-black/[0.05] transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset Demo</span>
+        </button>
+        <button onclick="exportData()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-black/[0.05] transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-borderSubtle px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-borderSubtle bg-white text-slate-600 hover:text-slate-900">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="text-base sm:text-lg font-semibold text-slate-900 truncate">Overview</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Friday, January 1, 2027 • Bengaluru, IN</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Global Search -->
+        <div class="relative hidden md:block">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="globalSearch" type="text" placeholder="Search tasks, wishes, ledger..." class="w-56 lg:w-64 pl-8 pr-3 py-1.5 text-xs bg-white border border-borderSubtle rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" />
+        </div>
+
+        <!-- Quick Add Button -->
+        <button onclick="openQuickAddModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium shadow-sm transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto fade-in">
+      <!-- Content injected by JS -->
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- Quick Add Modal -->
+  <div id="quickAddModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px]">
+    <div class="bg-white border border-borderSubtle rounded-2xl shadow-xl w-full max-w-md overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-900">Quick Add</h3>
+        <button onclick="closeQuickAddModal()" class="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-5 pt-3 flex gap-1 border-b border-borderSubtle">
+        <button onclick="switchQuickAddType('task')" data-qa="task" class="qa-tab px-3 py-2 text-xs font-medium border-b-2 border-indigo-600 text-indigo-600">Task</button>
+        <button onclick="switchQuickAddType('finance')" data-qa="finance" class="qa-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Transaction</button>
+        <button onclick="switchQuickAddType('wish')" data-qa="wish" class="qa-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Wish</button>
+        <button onclick="switchQuickAddType('career')" data-qa="career" class="qa-tab px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Career</button>
+      </div>
+      <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="p-5 space-y-3">
+        <!-- Form fields dynamically rendered -->
+      </form>
+    </div>
+  </div>
+
+  <!-- Day Detail Drawer (from Month View) -->
+  <div id="dayDrawerBackdrop" class="fixed inset-0 z-40 hidden bg-slate-900/20 backdrop-blur-[1px]" onclick="closeDayDrawer()"></div>
+  <div id="dayDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-borderSubtle shadow-2xl translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+      <div>
+        <h3 id="drawerDateTitle" class="text-sm font-semibold text-slate-900">Jan 1, 2027</h3>
+        <p class="text-xs text-slate-500">Quick day summary</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="drawerOpenDayBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100">Open Day View</button>
+        <button onclick="closeDayDrawer()" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div id="drawerContent" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+  </div>
+
+  <!-- Reset Confirmation Modal (No browser confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/30 backdrop-blur-[2px]">
+    <div class="bg-white border border-borderSubtle rounded-2xl shadow-xl w-full max-w-sm p-5 fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <h3 class="text-sm font-semibold text-slate-900">Reset or Clear Data</h3>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">Would you like to restore the default January 2027 sample data, or wipe everything to start with a blank slate?</p>
+      <div class="flex flex-col gap-2">
+        <button onclick="resetToSampleData()" class="w-full px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition-colors">Restore Sample Data</button>
+        <button onclick="clearAllData()" class="w-full px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium transition-colors">Clear Everything (Blank Slate)</button>
+        <button onclick="closeResetModal()" class="w-full px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'lifeos_2027_state_v1';
+    const TODAY = '2027-01-01';
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function createDefaultData() {
+      return {
+        tasks: [
+          { id: 't1', date: '2027-01-01', title: 'Review 2027 Annual Goals & Quarterly Themes', time: '09:00', category: 'Personal', priority: 'High', done: true },
+          { id: 't2', date: '2027-01-01', title: 'Set up monthly budget & SIP allocations', time: '11:00', category: 'Finance', priority: 'High', done: false },
+          { id: 't3', date: '2027-01-01', title: '45-min strength training session', time: '17:30', category: 'Fitness', priority: 'Medium', done: false },
+          { id: 't4', date: '2027-01-01', title: 'Draft roadmap for LifeOS feature ideas', time: '20:00', category: 'Side Project', priority: 'Low', done: false },
+          { id: 't5', date: '2027-01-02', title: 'Weekly grocery & meal prep run', time: '10:00', category: 'Personal', priority: 'Medium', done: false },
+          { id: 't6', date: '2027-01-04', title: 'Q1 Sprint planning & sync with team', time: '10:30', category: 'Work', priority: 'High', done: false },
+          { id: 't7', date: '2027-01-04', title: 'System design study: Distributed Caching', time: '19:30', category: 'Work', priority: 'Medium', done: false },
+          { id: 't8', date: '2027-01-08', title: 'Portfolio rebalancing check-in', time: '16:00', category: 'Finance', priority: 'Medium', done: false },
+          { id: 't9', date: '2027-01-15', title: 'Publish first technical blog post of 2027', time: '18:00', category: 'Side Project', priority: 'High', done: false }
+        ],
+        habits: [
+          { id: 'h1', name: 'Morning Walk / Run' },
+          { id: 'h2', name: 'Read 20 pages' },
+          { id: 'h3', name: 'No junk food' },
+          { id: 'h4', name: 'Deep Work (2 hrs)' },
+          { id: 'h5', name: 'Sleep by 11:30 PM' }
+        ],
+        habitLogs: {
+          '2027-01-01': ['h1', 'h4']
+        },
+        notes: {
+          '2027-01-01': 'Fresh start to 2027! Focusing on consistency over intensity. Keep finances tracked every single week and protect morning deep-work hours.'
+        },
+        transactions: [
+          { id: 'tx1', type: 'Earning', amount: 145000, category: 'Salary', date: '2027-01-01', note: 'January Monthly Salary' },
+          { id: 'tx2', type: 'Earning', amount: 12500, category: 'Side Income', date: '2027-01-01', note: 'Consulting session' },
+          { id: 'tx3', type: 'Expense', amount: 28000, category: 'Rent/Home', date: '2027-01-01', note: 'Apartment Rent (Bellandur)' },
+          { id: 'tx4', type: 'Expense', amount: 1200, category: 'Subscriptions', date: '2027-01-01', note: 'Cloud & Productivity Suite' },
+          { id: 'tx5', type: 'Expense', amount: 850, category: 'Food', date: '2027-01-01', note: 'New Year brunch' },
+          { id: 'tx6', type: 'Expense', amount: 450, category: 'Transport', date: '2027-01-02', note: 'Cab to Indiranagar' },
+          { id: 'tx7', type: 'Expense', amount: 3200, category: 'Shopping', date: '2027-01-05', note: 'Desk organizer & notebook' },
+          { id: 'tx8', type: 'Earning', amount: 6400, category: 'Trading/Investments', date: '2027-01-10', note: 'Dividend payout' }
+        ],
+        wishes: [
+          { id: 'w1', title: 'Ergonomic Mechanical Keyboard', type: 'Buy', cost: 14000, saved: 9500, priority: 'High', status: 'In Progress', targetMonth: 'February', notes: 'Low-profile tactile switches' },
+          { id: 'w2', title: '27" 4K USB-C Monitor', type: 'Buy', cost: 34000, saved: 12000, priority: 'Medium', status: 'Planned', targetMonth: 'April', notes: 'For cleaner home office setup' },
+          { id: 'w3', title: 'Sony WH-1000XM5 Headphones', type: 'Buy', cost: 26000, saved: 26000, priority: 'Low', status: 'Done', targetMonth: 'January', notes: 'Gifted myself for New Year' },
+          { id: 'w4', title: 'Solo / Friends Trip to Ladakh', type: 'Do', cost: 45000, saved: 15000, priority: 'High', status: 'Planned', targetMonth: 'July', notes: '10-day road trip' },
+          { id: 'w5', title: 'Run a Sub-60 Min 10K Race', type: 'Do', cost: 2000, saved: 2000, priority: 'High', status: 'In Progress', targetMonth: 'March', notes: 'Train 3x a week' },
+          { id: 'w6', title: 'Weekend Pottery Workshop', type: 'Do', cost: 3500, saved: 0, priority: 'Low', status: 'Idea', targetMonth: 'May', notes: 'Creative break in Bengaluru' }
+        ],
+        career: [
+          { id: 'c1', title: 'Complete System Design & Scalability Deep Dive', category: 'Skills', status: 'In Progress', targetDate: '2027-03-31', notes: 'Cover sharding, consensus, and event-driven patterns' },
+          { id: 'c2', title: 'Ship 2 High-Impact Cross-Team Projects', category: 'Impact Log', status: 'In Progress', targetDate: '2027-06-30', notes: 'Document metrics for H1 performance review' },
+          { id: 'c3', title: 'Update Resume & Portfolio Case Studies', category: 'Target Role', status: 'To Do', targetDate: '2027-02-15', notes: 'Highlight architecture leadership & cost savings' },
+          { id: 'c4', title: 'Connect with 5 Senior Engineers / Mentors', category: 'Networking', status: 'To Do', targetDate: '2027-04-30', notes: 'Monthly coffee chats or LinkedIn outreach' },
+          { id: 'c5', title: 'Define 2027 Career Growth Plan', category: 'Target Role', status: 'Completed', targetDate: '2027-01-01', notes: 'Aiming for Senior / Staff trajectory' }
+        ],
+        annualGoals: [
+          { id: 'g1', theme: 'Health & Energy', title: 'Workout 180+ days & run a 10K', progress: 12 },
+          { id: 'g2', theme: 'Wealth', title: 'Save 45%+ of monthly income consistently', progress: 25 },
+          { id: 'g3', theme: 'Career', title: 'Level up system design & lead core architecture', progress: 18 },
+          { id: 'g4', theme: 'Personal Growth', title: 'Read 18 books & travel to 3 new places', progress: 6 }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let activeTab = 'overview';
+    let selectedDate = TODAY;
+    let selectedMonth = 0; // 0 = Jan 2027
+    let quickAddType = 'task';
+    let searchQuery = '';
+    let wishFilter = 'All';
+    let financeTypeFilter = 'All';
+    let financeMonthFilter = 'All';
+    let careerFilter = 'All';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not load state', e);
+      }
+      const def = createDefaultData();
+      saveState(def);
+      return def;
+    }
+
+    function saveState(data = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n);
+      const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+      return (n < 0 ? '-₹' : '₹') + formatted;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI CONTROLS
+    // =========================================================================
+    const TAB_TITLES = {
+      overview: 'Overview',
+      day: 'Day View',
+      month: 'Month View — 2027',
+      year: 'Year View — 2027',
+      wishes: 'Wishes & Bucket List',
+      finances: 'Finances',
+      career: 'Career Hub'
+    };
+
+    function setTab(tab) {
+      activeTab = tab;
+      document.getElementById('headerTitle').textContent = TAB_TITLES[tab] || 'LifeOS 2027';
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-slate-900', isActive);
+        btn.classList.toggle('shadow-card', isActive);
+        btn.classList.toggle('border', isActive);
+        btn.classList.toggle('border-borderSubtle', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+      });
+      toggleSidebar(false);
+      render();
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    document.getElementById('globalSearch').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    // =========================================================================
+    // RENDER DISPATCHER
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('mainContent');
+      switch (activeTab) {
+        case 'overview': container.innerHTML = renderOverview(); break;
+        case 'day': container.innerHTML = renderDayView(); break;
+        case 'month': container.innerHTML = renderMonthView(); break;
+        case 'year': container.innerHTML = renderYearView(); break;
+        case 'wishes': container.innerHTML = renderWishes(); break;
+        case 'finances': container.innerHTML = renderFinances(); break;
+        case 'career': container.innerHTML = renderCareer(); break;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 1. OVERVIEW DASHBOARD
+    // =========================================================================
+    function getMonthFinanceStats(monthIdx) {
+      const prefix = `2027-${String(monthIdx + 1).padStart(2, '0')}`;
+      const txs = state.transactions.filter(t => t.date.startsWith(prefix));
+      const earning = txs.filter(t => t.type === 'Earning').reduce((s, t) => s + Number(t.amount), 0);
+      const expense = txs.filter(t => t.type === 'Expense').reduce((s, t) => s + Number(t.amount), 0);
+      return { earning, expense, net: earning - expense, count: txs.length };
+    }
+
+    function renderOverview() {
+      const todayTasks = state.tasks.filter(t => t.date === TODAY);
+      const todayDone = todayTasks.filter(t => t.done).length;
+      const todayPct = todayTasks.length ? Math.round((todayDone / todayTasks.length) * 100) : 0;
+
+      const janFin = getMonthFinanceStats(0);
+      const savingsRate = janFin.earning > 0 ? Math.round((janFin.net / janFin.earning) * 100) : 0;
+
+      const activeWishes = state.wishes.filter(w => w.status !== 'Done');
+      const totalWishCost = state.wishes.reduce((s, w) => s + Number(w.cost || 0), 0);
+      const totalWishSaved = state.wishes.reduce((s, w) => s + Number(w.saved || 0), 0);
+      const wishPct = totalWishCost > 0 ? Math.round((totalWishSaved / totalWishCost) * 100) : 0;
+
+      const careerDone = state.career.filter(c => c.status === 'Completed').length;
+      const careerInProg = state.career.filter(c => c.status === 'In Progress').length;
+
+      const maxBar = Math.max(janFin.earning, janFin.expense, 1);
+
+      return `
+        <div class="space-y-6">
+          <!-- Welcome Banner -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Happy New Year, Anurag</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Here is your live snapshot for January 1, 2027.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="setTab('day')" class="px-3 py-1.5 rounded-lg bg-white border border-borderSubtle text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">Open Day View</button>
+              <button onclick="openQuickAddModal('finance')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-xs font-medium text-white hover:bg-indigo-700 transition-colors">+ Log Cashflow</button>
+            </div>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div onclick="setTab('day')" class="cursor-pointer bg-white border border-borderSubtle rounded-2xl p-4 shadow-card hover:border-indigo-200 transition-colors">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+                <span>Today's Tasks</span>
+                <i data-lucide="check-square" class="w-4 h-4 text-indigo-500"></i>
+              </div>
+              <div class="text-2xl font-semibold text-slate-900">${todayDone}<span class="text-sm font-normal text-slate-400"> / ${todayTasks.length}</span></div>
+              <div class="mt-3 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${todayPct}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5">${todayPct}% complete today</p>
+            </div>
+
+            <div onclick="setTab('finances')" class="cursor-pointer bg-white border border-borderSubtle rounded-2xl p-4 shadow-card hover:border-emerald-200 transition-colors">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+                <span>Jan Net Savings</span>
+                <i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="text-2xl font-semibold text-slate-900">${formatINR(janFin.net)}</div>
+              <div class="mt-3 flex items-center justify-between text-[11px]">
+                <span class="text-emerald-600 font-medium">${savingsRate}% savings rate</span>
+                <span class="text-slate-400">${formatINR(janFin.expense)} spent</span>
+              </div>
+            </div>
+
+            <div onclick="setTab('wishes')" class="cursor-pointer bg-white border border-borderSubtle rounded-2xl p-4 shadow-card hover:border-amber-200 transition-colors">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+                <span>Active Wishes</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+              </div>
+              <div class="text-2xl font-semibold text-slate-900">${activeWishes.length}<span class="text-sm font-normal text-slate-400"> pending</span></div>
+              <div class="mt-3 w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full transition-all" style="width:${wishPct}%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5">${formatINR(totalWishSaved)} saved (${wishPct}%)</p>
+            </div>
+
+            <div onclick="setTab('career')" class="cursor-pointer bg-white border border-borderSubtle rounded-2xl p-4 shadow-card hover:border-teal-200 transition-colors">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+                <span>Career Milestones</span>
+                <i data-lucide="target" class="w-4 h-4 text-teal-600"></i>
+              </div>
+              <div class="text-2xl font-semibold text-slate-900">${careerInProg}<span class="text-sm font-normal text-slate-400"> active</span></div>
+              <p class="text-[11px] text-slate-500 mt-4">${careerDone} completed • ${state.career.length} total tracked</p>
+            </div>
+          </div>
+
+          <!-- Two-column main widgets -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Today's Focus & Quick Add Task -->
+            <div class="lg:col-span-2 bg-white border border-borderSubtle rounded-2xl p-5 shadow-card flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">Today's Activities</h3>
+                  <p class="text-xs text-slate-500">Jan 1, 2027 checklist</p>
+                </div>
+                <button onclick="setTab('day')" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">View all →</button>
+              </div>
+              <div class="space-y-2 flex-1">
+                ${todayTasks.length ? todayTasks.map(t => `
+                  <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/70 transition-colors">
+                    <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${t.done ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}">
+                      ${t.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-800'} truncate">${escapeHtml(t.title)}</div>
+                      <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                        <span>${t.time || 'Anytime'}</span>
+                        <span>•</span>
+                        <span>${escapeHtml(t.category)}</span>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${priorityBadge(t.priority)}">${t.priority}</span>
+                  </div>
+                `).join('') : '<p class="text-xs text-slate-400 py-6 text-center">No tasks scheduled for today.</p>'}
+              </div>
+              <!-- Inline Quick Add Task -->
+              <form onsubmit="inlineAddTask(event, '${TODAY}')" class="mt-4 pt-3 border-t border-slate-100 flex gap-2">
+                <input name="title" required placeholder="Add a task for today..." class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <button type="submit" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">Add</button>
+              </form>
+            </div>
+
+            <!-- Income vs Expense Snapshot -->
+            <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">January Cashflow</h3>
+                <p class="text-xs text-slate-500 mb-5">Income vs. Expenses snapshot</p>
+                <div class="space-y-4">
+                  <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                      <span class="font-medium text-slate-600">Earnings</span>
+                      <span class="font-semibold text-emerald-600">${formatINR(janFin.earning)}</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-emerald-500 rounded-full" style="width: ${(janFin.earning / maxBar) * 100}%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                      <span class="font-medium text-slate-600">Expenses</span>
+                      <span class="font-semibold text-rose-600">${formatINR(janFin.expense)}</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-rose-500 rounded-full" style="width: ${(janFin.expense / maxBar) * 100}%"></div>
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-500">Net Savings</span>
+                    <span class="text-sm font-semibold ${janFin.net >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatINR(janFin.net)}</span>
+                  </div>
+                </div>
+              </div>
+              <form onsubmit="inlineAddExpense(event)" class="mt-5 pt-4 border-t border-slate-100 space-y-2">
+                <div class="text-[11px] font-medium text-slate-500">Quick Log Expense</div>
+                <div class="flex gap-2">
+                  <input name="note" required placeholder="Coffee, lunch..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+                  <input name="amount" type="number" min="1" required placeholder="₹" class="w-20 px-2.5 py-1.5 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+                </div>
+                <button type="submit" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition-colors">Add Expense</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 2027 Themes -->
+          <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-semibold text-slate-900">2027 Focus Themes</h3>
+              <button onclick="setTab('year')" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">Edit in Year View →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${state.annualGoals.map(g => `
+                <div class="p-3.5 rounded-xl bg-[#F8F7F4] border border-borderSubtle">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 mb-1">${escapeHtml(g.theme)}</div>
+                  <div class="text-xs font-medium text-slate-800 mb-3">${escapeHtml(g.title)}</div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-indigo-600 rounded-full" style="width:${g.progress}%"></div>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-600">${g.progress}%</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function priorityBadge(p) {
+      if (p === 'High') return 'bg-rose-50 text-rose-700 border border-rose-100';
+      if (p === 'Medium') return 'bg-amber-50 text-amber-700 border border-amber-100';
+      return 'bg-slate-100 text-slate-600 border border-slate-200';
+    }
+
+    // =========================================================================
+    // 2. DAY VIEW
+    // =========================================================================
+    function shiftSelectedDate(days) {
+      const d = new Date(selectedDate + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      selectedDate = `${y}-${m}-${day}`;
+      render();
+    }
+
+    function renderDayView() {
+      const dayTasks = state.tasks
+        .filter(t => t.date === selectedDate)
+        .filter(t => !searchQuery || t.title.toLowerCase().includes(searchQuery) || t.category.toLowerCase().includes(searchQuery))
+        .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+      const loggedHabits = state.habitLogs[selectedDate] || [];
+      const dayNote = state.notes[selectedDate] || '';
+      const dObj = new Date(selectedDate + 'T00:00:00');
+      const niceDate = dObj.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      return `
+        <div class="space-y-6">
+          <!-- Date Navigator -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+            <div class="flex items-center gap-2">
+              <button onclick="shiftSelectedDate(-1)" class="p-2 rounded-lg border border-borderSubtle hover:bg-slate-50 text-slate-600">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <input type="date" value="${selectedDate}" min="2027-01-01" max="2027-12-31" onchange="selectedDate = this.value; render();" class="px-3 py-1.5 text-xs font-medium bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none focus:border-indigo-500" />
+              <button onclick="shiftSelectedDate(1)" class="p-2 rounded-lg border border-borderSubtle hover:bg-slate-50 text-slate-600">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="selectedDate='${TODAY}'; render();" class="ml-1 px-2.5 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100">Today</button>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-800">${niceDate}</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Activities Checklist -->
+            <div class="lg:col-span-2 bg-white border border-borderSubtle rounded-2xl p-5 shadow-card">
+              <h3 class="text-sm font-semibold text-slate-900 mb-4">Daily Activities & Time Blocks</h3>
+
+              <!-- Add Form -->
+              <form onsubmit="addDetailedTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-5 pb-5 border-b border-slate-100">
+                <input name="title" required placeholder="What needs to get done?" class="sm:col-span-5 px-3 py-2 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <input name="time" type="time" value="09:00" class="sm:col-span-2 px-2 py-2 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500" />
+                <select name="category" class="sm:col-span-2 px-2 py-2 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none">
+                  <option>Work</option><option>Personal</option><option>Fitness</option><option>Finance</option><option>Side Project</option>
+                </select>
+                <select name="priority" class="sm:col-span-2 px-2 py-2 text-xs bg-slate-50 border border-borderSubtle rounded-lg focus:outline-none">
+                  <option>High</option><option selected>Medium</option><option>Low</option>
+                </select>
+                <button type="submit" class="sm:col-span-1 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 flex items-center justify-center">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </form>
+
+              <div class="space-y-2">
+                ${dayTasks.length ? dayTasks.map(t => `
+                  <div class="group flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-200 hover:bg-slate-50/60 transition-colors">
+                    <button onclick="toggleTask('${t.id}')" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${t.done ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}">
+                      ${t.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                    </button>
+                    <span class="text-xs font-mono text-slate-400 w-12 shrink-0">${t.time || '--:--'}</span>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-xs font-medium ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.title)}</div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(t.category)}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${priorityBadge(t.priority)}">${t.priority}</span>
+                    <button onclick="deleteTask('${t.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 hover:text-rose-600 transition-opacity" title="Delete">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                `).join('') : `
+                  <div class="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                    No activities scheduled for this day yet. Add one above!
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- Right Column: Habits & Notes -->
+            <div class="space-y-6">
+              <!-- Habits -->
+              <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-semibold text-slate-900">Daily Habits</h3>
+                  <span class="text-xs font-medium text-emerald-600">${loggedHabits.length}/${state.habits.length}</span>
+                </div>
+                <div class="space-y-2">
+                  ${state.habits.map(h => {
+                    const checked = loggedHabits.includes(h.id);
+                    return `
+                      <button onclick="toggleHabit('${h.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-medium transition-colors ${checked ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-borderSubtle text-slate-700 hover:bg-slate-100'}">
+                        <span>${escapeHtml(h.name)}</span>
+                        <i data-lucide="${checked ? 'check-circle-2' : 'circle'}" class="w-4 h-4 ${checked ? 'text-emerald-600' : 'text-slate-300'}"></i>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Daily Reflection -->
+              <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-semibold text-slate-900">Notes & Reflection</h3>
+                  <span class="text-[10px] text-slate-400">Auto-saves</span>
+                </div>
+                <textarea oninput="saveNote(this.value)" rows="6" placeholder="Wins, learnings, thoughts for the day..." class="w-full p-3 text-xs leading-relaxed bg-[#F8F7F4] border border-borderSubtle rounded-xl focus:outline-none focus:bg-white focus:border-indigo-500 resize-none">${escapeHtml(dayNote)}</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. MONTH VIEW
+    // =========================================================================
+    function renderMonthView() {
+      const year = 2027;
+      const firstDay = new Date(year, selectedMonth, 1).getDay(); // 0=Sun
+      const daysInMonth = new Date(year, selectedMonth + 1, 0).getDate();
+      const monthPrefix = `${year}-${String(selectedMonth + 1).padStart(2, '0')}`;
+      const stats = getMonthFinanceStats(selectedMonth);
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) {
+        cells.push(`<div class="min-h-[84px] sm:min-h-[100px] bg-slate-50/50 rounded-xl border border-transparent"></div>`);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+        const tasks = state.tasks.filter(t => t.date === dateStr);
+        const done = tasks.filter(t => t.done).length;
+        const txs = state.transactions.filter(t => t.date === dateStr);
+        const net = txs.reduce((s, t) => s + (t.type === 'Earning' ? Number(t.amount) : -Number(t.amount)), 0);
+        const isToday = dateStr === TODAY;
+
+        cells.push(`
+          <button onclick="openDayDrawer('${dateStr}')" class="min-h-[84px] sm:min-h-[100px] p-2 rounded-xl border text-left flex flex-col justify-between transition-all hover:border-indigo-300 hover:shadow-sm ${isToday ? 'bg-indigo-50/40 border-indigo-300' : 'bg-white border-borderSubtle'}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-semibold ${isToday ? 'w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center' : 'text-slate-700'}">${d}</span>
+              ${tasks.length ? `<span class="text-[10px] font-medium text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">${done}/${tasks.length}</span>` : ''}
+            </div>
+            <div class="space-y-1 w-full mt-1">
+              ${tasks.slice(0, 1).map(t => `<div class="text-[10px] truncate text-slate-600 bg-slate-100 rounded px-1.5 py-0.5">${escapeHtml(t.title)}</div>`).join('')}
+              ${txs.length ? `<div class="text-[10px] font-medium ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${net >= 0 ? '+' : ''}${formatINR(net)}</div>` : ''}
+            </div>
+          </button>
+        `);
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+            <div class="flex items-center gap-2">
+              <button onclick="selectedMonth = Math.max(0, selectedMonth - 1); render();" class="p-2 rounded-lg border border-borderSubtle hover:bg-slate-50"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <h2 class="text-base font-semibold text-slate-900 w-36 text-center">${MONTHS[selectedMonth]} 2027</h2>
+              <button onclick="selectedMonth = Math.min(11, selectedMonth + 1); render();" class="p-2 rounded-lg border border-borderSubtle hover:bg-slate-50"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="text-slate-500">Income: <strong class="text-emerald-600">${formatINR(stats.earning)}</strong></span>
+              <span class="text-slate-500">Spent: <strong class="text-rose-600">${formatINR(stats.expense)}</strong></span>
+              <span class="text-slate-500">Net: <strong class="text-slate-900">${formatINR(stats.net)}</strong></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div class="grid grid-cols-7 gap-2">
+            ${cells.join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openDayDrawer(dateStr) {
+      const tasks = state.tasks.filter(t => t.date === dateStr);
+      const txs = state.transactions.filter(t => t.date === dateStr);
+      const note = state.notes[dateStr] || '';
+      const dObj = new Date(dateStr + 'T00:00:00');
+      document.getElementById('drawerDateTitle').textContent = dObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('drawerOpenDayBtn').onclick = () => {
+        selectedDate = dateStr;
+        closeDayDrawer();
+        setTab('day');
+      };
+
+      document.getElementById('drawerContent').innerHTML = `
+        <div>
+          <h4 class="text-xs font-semibold text-slate-700 mb-2">Tasks (${tasks.length})</h4>
+          ${tasks.length ? `<div class="space-y-2">${tasks.map(t => `
+            <div class="p-2.5 rounded-lg border border-borderSubtle text-xs flex items-center justify-between">
+              <span class="${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.title)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(t.category)}</span>
+            </div>
+          `).join('')}</div>` : '<p class="text-xs text-slate-400">No tasks logged.</p>'}
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold text-slate-700 mb-2">Transactions (${txs.length})</h4>
+          ${txs.length ? `<div class="space-y-2">${txs.map(t => `
+            <div class="p-2.5 rounded-lg border border-borderSubtle text-xs flex items-center justify-between">
+              <span>${escapeHtml(t.note || t.category)}</span>
+              <span class="font-semibold ${t.type === 'Earning' ? 'text-emerald-600' : 'text-rose-600'}">${t.type === 'Earning' ? '+' : '-'}${formatINR(t.amount)}</span>
+            </div>
+          `).join('')}</div>` : '<p class="text-xs text-slate-400">No transactions logged.</p>'}
+        </div>
+        ${note ? `<div><h4 class="text-xs font-semibold text-slate-700 mb-2">Note</h4><p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-borderSubtle">${escapeHtml(note)}</p></div>` : ''}
+      `;
+      document.getElementById('dayDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('dayDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeDayDrawer() {
+      document.getElementById('dayDrawerBackdrop').classList.add('hidden');
+      document.getElementById('dayDrawer').classList.add('translate-x-full');
+    }
+
+    // =========================================================================
+    // 4. YEAR VIEW
+    // =========================================================================
+    function renderYearView() {
+      return `
+        <div class="space-y-6">
+          <!-- Annual Goals Editor -->
+          <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">2027 Annual Focus Themes</h3>
+                <p class="text-xs text-slate-500">Slide to update your yearly progress live.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.annualGoals.map(g => `
+                <div class="p-4 rounded-xl bg-[#F8F7F4] border border-borderSubtle">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">${escapeHtml(g.theme)}</span>
+                    <span class="text-xs font-semibold text-slate-800">${g.progress}%</span>
+                  </div>
+                  <div class="text-xs font-medium text-slate-800 mb-3">${escapeHtml(g.title)}</div>
+                  <input type="range" min="0" max="100" value="${g.progress}" oninput="updateAnnualGoal('${g.id}', this.value)" class="w-full" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 12-Month Grid -->
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900 mb-3">12-Month Overview</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${MONTHS.map((m, idx) => {
+                const prefix = `2027-${String(idx + 1).padStart(2, '0')}`;
+                const tasks = state.tasks.filter(t => t.date.startsWith(prefix));
+                const done = tasks.filter(t => t.done).length;
+                const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+                const fin = getMonthFinanceStats(idx);
+                return `
+                  <button onclick="selectedMonth=${idx}; setTab('month');" class="text-left bg-white border border-borderSubtle rounded-2xl p-4 shadow-card hover:border-indigo-300 transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="text-sm font-semibold text-slate-900">${m}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${tasks.length} tasks</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+                      <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
+                    </div>
+                    <div class="space-y-1 text-[11px]">
+                      <div class="flex justify-between"><span class="text-slate-400">Income</span><span class="text-emerald-600 font-medium">${formatINR(fin.earning)}</span></div>
+                      <div class="flex justify-between"><span class="text-slate-400">Expenses</span><span class="text-rose-600 font-medium">${formatINR(fin.expense)}</span></div>
+                      <div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500">Net</span><span class="text-slate-900 font-semibold">${formatINR(fin.net)}</span></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. WISHES & BUCKET LIST
+    // =========================================================================
+    function renderWishes() {
+      const list = state.wishes
+        .filter(w => wishFilter === 'All' || w.type === wishFilter)
+        .filter(w => !searchQuery || w.title.toLowerCase().includes(searchQuery));
+
+      const totalCost = state.wishes.reduce((s, w) => s + Number(w.cost || 0), 0);
+      const totalSaved = state.wishes.reduce((s, w) => s + Number(w.saved || 0), 0);
+      const fulfilled = state.wishes.filter(w => w.status === 'Done').length;
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Total Estimated Cost</div>
+              <div class="text-xl font-semibold text-slate-900">${formatINR(totalCost)}</div>
+            </div>
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Total Saved</div>
+              <div class="text-xl font-semibold text-emerald-600">${formatINR(totalSaved)}</div>
+            </div>
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Fulfilled</div>
+              <div class="text-xl font-semibold text-indigo-600">${fulfilled} / ${state.wishes.length}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-1 bg-white p-1 rounded-xl border border-borderSubtle">
+              ${['All', 'Buy', 'Do'].map(f => `
+                <button onclick="wishFilter='${f}'; render();" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${wishFilter === f ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">${f === 'All' ? 'All Wishes' : (f === 'Buy' ? 'Things to Buy' : 'Things to Do')}</button>
+              `).join('')}
+            </div>
+            <button onclick="openQuickAddModal('wish')" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">+ Add Wish</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.map(w => {
+              const pct = w.cost > 0 ? Math.min(100, Math.round((w.saved / w.cost) * 100)) : 100;
+              return `
+                <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${w.type === 'Buy' ? 'bg-indigo-50 text-indigo-700' : 'bg-teal-50 text-teal-700'}">${w.type === 'Buy' ? 'Thing to Buy' : 'Experience'}</span>
+                      <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${w.status === 'Done' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${w.status}</span>
+                    </div>
+                    <h4 class="text-sm font-semibold text-slate-900 ${w.status === 'Done' ? 'line-through opacity-60' : ''}">${escapeHtml(w.title)}</h4>
+                    <p class="text-xs text-slate-500 mt-1">${escapeHtml(w.notes || 'Target: ' + (w.targetMonth || '2027'))}</p>
+                    <div class="mt-4">
+                      <div class="flex justify-between text-[11px] mb-1">
+                        <span class="text-slate-500">${formatINR(w.saved)} / ${formatINR(w.cost)}</span>
+                        <span class="font-medium text-slate-700">${pct}%</span>
+                      </div>
+                      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${w.status === 'Done' ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <button onclick="toggleWishDone('${w.id}')" class="text-xs font-medium ${w.status === 'Done' ? 'text-slate-500' : 'text-emerald-600 hover:text-emerald-700'}">${w.status === 'Done' ? 'Reopen' : 'Mark Fulfilled'}</button>
+                    <button onclick="deleteWish('${w.id}')" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. FINANCES
+    // =========================================================================
+    function renderFinances() {
+      const filtered = state.transactions
+        .filter(t => financeTypeFilter === 'All' || t.type === financeTypeFilter)
+        .filter(t => financeMonthFilter === 'All' || t.date.startsWith(`2027-${String(Number(financeMonthFilter) + 1).padStart(2, '0')}`))
+        .filter(t => !searchQuery || (t.note || '').toLowerCase().includes(searchQuery) || t.category.toLowerCase().includes(searchQuery))
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const totalEarning = state.transactions.filter(t => t.type === 'Earning').reduce((s, t) => s + Number(t.amount), 0);
+      const totalExpense = state.transactions.filter(t => t.type === 'Expense').reduce((s, t) => s + Number(t.amount), 0);
+      const net = totalEarning - totalExpense;
+      const rate = totalEarning > 0 ? Math.round((net / totalEarning) * 100) : 0;
+
+      // Expense breakdown
+      const catMap = {};
+      state.transactions.filter(t => t.type === 'Expense').forEach(t => {
+        catMap[t.category] = (catMap[t.category] || 0) + Number(t.amount);
+      });
+      const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Total Earnings</div>
+              <div class="text-xl font-semibold text-emerald-600">${formatINR(totalEarning)}</div>
+            </div>
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Total Expenses</div>
+              <div class="text-xl font-semibold text-rose-600">${formatINR(totalExpense)}</div>
+            </div>
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Net Savings</div>
+              <div class="text-xl font-semibold text-slate-900">${formatINR(net)}</div>
+            </div>
+            <div class="bg-white border border-borderSubtle rounded-2xl p-4 shadow-card">
+              <div class="text-xs text-slate-500 mb-1">Savings Rate</div>
+              <div class="text-xl font-semibold text-indigo-600">${rate}%</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Expense Breakdown -->
+            <div class="bg-white border border-borderSubtle rounded-2xl p-5 shadow-card">
+              <h3 class="text-sm font-semibold text-slate-900 mb-4">Expense Breakdown</h3>
+              <div class="space-y-3">
+                ${cats.length ? cats.map(([cat, amt]) => {
+                  const pct = totalExpense > 0 ? Math.round((amt / totalExpense) * 100) : 0;
+                  return `
+                    <div>
+                      <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-700 font-medium">${escapeHtml(cat)}</span>
+                        <span class="text-slate-500">${formatINR(amt)} (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('') : '<p class="text-xs text-slate-400">No expenses logged yet.</p>'}
+              </div>
+              <button onclick="openQuickAddModal('finance')" class="mt-5 w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">+ Add Transaction</button>
+            </div>
+
+            <!-- Ledger Table -->
+            <div class="lg:col-span-2 bg-white border border-borderSubtle rounded-2xl p-5 shadow-card overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 class="text-sm font-semibold text-slate-900">Transaction Ledger</h3>
+                <div class="flex items-center gap-2">
+                  <select onchange="financeTypeFilter=this.value; render();" class="px-2.5 py-1 text-xs bg-slate-50 border border-borderSubtle rounded-lg">
+                    <option value="All" ${financeTypeFilter === 'All' ? 'selected' : ''}>All Types</option>
+                    <option value="Earning" ${financeTypeFilter === 'Earning' ? 'selected' : ''}>Earnings</option>
+                    <option value="Expense" ${financeTypeFilter === 'Expense' ? 'selected' : ''}>Expenses</option>
+                  </select>
+                  <select onchange="financeMonthFilter=this.value; render();" class="px-2.5 py-1 text-xs bg-slate-50 border border-borderSubtle rounded-lg">
+                    <option value="All">All Months</option>
+                    ${SHORT_MONTHS.map((m, i) => `<option value="${i}" ${String(financeMonthFilter) === String(i) ? 'selected' : ''}>${m}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-100 text-slate-400">
+                      <th class="py-2 font-medium">Date</th>
+                      <th class="py-2 font-medium">Note</th>
+                      <th class="py-2 font-medium">Category</th>
+                      <th class="py-2 font-medium text-right">Amount</th>
+                      <th class="py-2 w-8"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    ${filtered.map(t => `
+                      <tr class="hover:bg-slate-50/60">
+                        <td class="py-2.5 text-slate-500 whitespace-nowrap">${t.date}</td>
+                        <td class="py-2.5 font-medium text-slate-800">${escapeHtml(t.note || '-')}</td>
+                        <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${escapeHtml(t.category)}</span></td>
+                        <td class="py-2.5 text-right font-semibold ${t.type === 'Earning' ? 'text-emerald-600' : 'text-rose-600'}">${t.type === 'Earning' ? '+' : '-'}${formatINR(t.amount)}</td>
+                        <td class="py-2.5 text-right"><button onclick="deleteTx('${t.id}')" class="text-slate-300 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. CAREER HUB
+    // =========================================================================
+    function renderCareer() {
+      const statuses = ['To Do', 'In Progress', 'Completed'];
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Career Roadmap & Impact Log</h2>
+              <p class="text-xs text-slate-500">Track skills, high-impact projects, networking, and milestones.</p>
+            </div>
+            <button onclick="openQuickAddModal('career')" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">+ Add Milestone</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            ${statuses.map(st => {
+              const items = state.career
+                .filter(c => c.status === st)
+                .filter(c => !searchQuery || c.title.toLowerCase().includes(searchQuery));
+              return `
+                <div class="bg-[#F3F1EC] border border-borderSubtle rounded-2xl p-4 flex flex-col gap-3">
+                  <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-semibold text-slate-700">${st}</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-slate-600 border border-borderSubtle">${items.length}</span>
+                  </div>
+                  <div class="space-y-2.5">
+                    ${items.length ? items.map(c => `
+                      <div class="bg-white border border-borderSubtle rounded-xl p-3.5 shadow-card space-y-2">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[10px] font-semibold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded">${escapeHtml(c.category)}</span>
+                          <button onclick="deleteCareer('${c.id}')" class="text-slate-300 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <div class="text-xs font-semibold text-slate-900">${escapeHtml(c.title)}</div>
+                        ${c.notes ? `<p class="text-[11px] text-slate-500">${escapeHtml(c.notes)}</p>` : ''}
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                          <span class="text-slate-400">${c.targetDate || '2027'}</span>
+                          <select onchange="updateCareerStatus('${c.id}', this.value)" class="text-[10px] bg-slate-50 border border-borderSubtle rounded px-1.5 py-0.5">
+                            ${statuses.map(opt => `<option ${opt === c.status ? 'selected' : ''}>${opt}</option>`).join('')}
+                          </select>
+                        </div>
+                      </div>
+                    `).join('') : '<div class="text-[11px] text-slate-400 text-center py-6">No items</div>'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DATA MUTATIONS
+    // =========================================================================
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); render(); }
+    }
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState(); render(); showToast('Task deleted');
+    }
+    function inlineAddTask(e, date) {
+      e.preventDefault();
+      const title = e.target.title.value.trim();
+      if (!title) return;
+      state.tasks.push({ id: uid('t'), date, title, time: '09:00', category: 'Personal', priority: 'Medium', done: false });
+      saveState(); e.target.reset(); render(); showToast('Task added');
+    }
+    function addDetailedTask(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.tasks.push({
+        id: uid('t'), date: selectedDate, title: f.title.value.trim(),
+        time: f.time.value, category: f.category.value, priority: f.priority.value, done: false
+      });
+      saveState(); f.reset(); render(); showToast('Activity added');
+    }
+    function toggleHabit(habitId) {
+      const list = state.habitLogs[selectedDate] || [];
+      const idx = list.indexOf(habitId);
+      if (idx >= 0) list.splice(idx, 1); else list.push(habitId);
+      state.habitLogs[selectedDate] = list;
+      saveState(); render();
+    }
+    function saveNote(val) {
+      state.notes[selectedDate] = val;
+      saveState();
+    }
+    function inlineAddExpense(e) {
+      e.preventDefault();
+      const f = e.target;
+      state.transactions.push({
+        id: uid('tx'), type: 'Expense', amount: Number(f.amount.value),
+        category: 'Misc', date: TODAY, note: f.note.value.trim()
+      });
+      saveState(); f.reset(); render(); showToast('Expense logged');
+    }
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(x => x.id !== id);
+      saveState(); render(); showToast('Transaction deleted');
+    }
+    function toggleWishDone(id) {
+      const w = state.wishes.find(x => x.id === id);
+      if (w) { w.status = w.status === 'Done' ? 'In Progress' : 'Done'; saveState(); render(); }
+    }
+    function deleteWish(id) {
+      state.wishes = state.wishes.filter(x => x.id !== id);
+      saveState(); render(); showToast('Wish removed');
+    }
+    function updateCareerStatus(id, status) {
+      const c = state.career.find(x => x.id === id);
+      if (c) { c.status = status; saveState(); render(); showToast('Status updated'); }
+    }
+    function deleteCareer(id) {
+      state.career = state.career.filter(x => x.id !== id);
+      saveState(); render(); showToast('Milestone removed');
+    }
+    function updateAnnualGoal(id, val) {
+      const g = state.annualGoals.find(x => x.id === id);
+      if (g) { g.progress = Number(val); saveState(); render(); }
+    }
+
+    // =========================================================================
+    // QUICK ADD MODAL
+    // =========================================================================
+    function openQuickAddModal(type = 'task') {
+      quickAddType = type;
+      switchQuickAddType(type);
+      const m = document.getElementById('quickAddModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeQuickAddModal() {
+      const m = document.getElementById('quickAddModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function switchQuickAddType(type) {
+      quickAddType = type;
+      document.querySelectorAll('.qa-tab').forEach(btn => {
+        const active = btn.dataset.qa === type;
+        btn.classList.toggle('border-indigo-600', active);
+        btn.classList.toggle('text-indigo-600', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      const form = document.getElementById('quickAddForm');
+      if (type === 'task') {
+        form.innerHTML = `
+          <input name="title" required placeholder="Task title" class="w-full px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          <div class="grid grid-cols-2 gap-2">
+            <input name="date" type="date" value="${selectedDate}" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+            <input name="time" type="time" value="09:00" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select name="category" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg"><option>Work</option><option>Personal</option><option>Fitness</option><option>Finance</option><option>Side Project</option></select>
+            <select name="priority" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg"><option>High</option><option selected>Medium</option><option>Low</option></select>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">Save Task</button>
+        `;
+      } else if (type === 'finance') {
+        form.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <select name="type" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg"><option>Expense</option><option>Earning</option></select>
+            <input name="amount" type="number" min="1" required placeholder="Amount (₹)" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select name="category" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg"><option>Food</option><option>Transport</option><option>Rent/Home</option><option>Shopping</option><option>Subscriptions</option><option>Salary</option><option>Side Income</option><option>Trading/Investments</option><option>Misc</option></select>
+            <input name="date" type="date" value="${TODAY}" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          </div>
+          <input name="note" required placeholder="Description / note" class="w-full px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">Save Transaction</button>
+        `;
+      } else if (type === 'wish') {
+        form.innerHTML = `
+          <input name="title" required placeholder="Wish title" class="w-full px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          <div class="grid grid-cols-2 gap-2">
+            <select name="type" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg"><option value="Buy">Thing to Buy</option><option value="Do">Thing to Do</option></select>
+            <select name="targetMonth" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg">${MONTHS.map(m => `<option>${m}</option>`).join('')}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input name="cost" type="number" min="0" required placeholder="Est. Cost (₹)" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+            <input name="saved" type="number" min="0" value="0" placeholder="Saved (₹)" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">Save Wish</button>
+        `;
+      } else {
+        form.innerHTML = `
+          <input name="title" required placeholder="Career milestone or goal" class="w-full px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          <div class="grid grid-cols-2 gap-2">
+            <select name="category" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg"><option>Skills</option><option>Impact Log</option><option>Target Role</option><option>Networking</option></select>
+            <input name="targetDate" type="date" value="2027-03-31" class="px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          </div>
+          <input name="notes" placeholder="Notes (optional)" class="w-full px-3 py-2 text-xs border border-borderSubtle rounded-lg" />
+          <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800">Save Milestone</button>
+        `;
+      }
+    }
+    function handleQuickAdd(e) {
+      e.preventDefault();
+      const f = e.target;
+      if (quickAddType === 'task') {
+        state.tasks.push({ id: uid('t'), date: f.date.value, title: f.title.value.trim(), time: f.time.value, category: f.category.value, priority: f.priority.value, done: false });
+      } else if (quickAddType === 'finance') {
+        state.transactions.push({ id: uid('tx'), type: f.type.value, amount: Number(f.amount.value), category: f.category.value, date: f.date.value, note: f.note.value.trim() });
+      } else if (quickAddType === 'wish') {
+        state.wishes.push({ id: uid('w'), title: f.title.value.trim(), type: f.type.value, targetMonth: f.targetMonth.value, cost: Number(f.cost.value), saved: Number(f.saved.value), priority: 'Medium', status: 'Planned', notes: '' });
+      } else {
+        state.career.push({ id: uid('c'), title: f.title.value.trim(), category: f.category.value, targetDate: f.targetDate.value, notes: f.notes.value.trim(), status: 'To Do' });
+      }
+      saveState(); closeQuickAddModal(); render(); showToast('Saved to LifeOS');
+    }
+
+    // Reset & Export
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function resetToSampleData() {
+      state = createDefaultData();
+      saveState(); closeResetModal(); render(); showToast('Sample data restored');
+    }
+    function clearAllData() {
+      state = { tasks: [], habits: createDefaultData().habits, habitLogs: {}, notes: {}, transactions: [], wishes: [], career: [], annualGoals: [] };
+      saveState(); closeResetModal(); render(); showToast('All data cleared');
+    }
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lifeos-2027-backup-${TODAY}.json`;
+      a.click();
+      showToast('Backup exported');
+    }
+
+    // Boot
+    window.onload = function() {
+      setTab('overview');
+    };
+  </script>
+</body>
+</html>
